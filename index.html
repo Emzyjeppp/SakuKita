@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SakuKita - Pencatat Pengeluaran Harian Premium</title>
+  <meta name="description" content="Kelola keuangan dan jatah anggaran harian Anda dengan mudah, aman, dan nyaman di mata.">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- CSS -->
+  <link rel="stylesheet" href="style.css">
+  <!-- Icons (Phosphor Icons via CDN) -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Auth Section (Register / Login) -->
+    <section id="auth-section" class="auth-section active">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="brand-logo">
+            <i class="ph-bold ph-wallet"></i>
+          </div>
+          <h1>SakuKita</h1>
+          <p>Catat pengeluaran harian dengan jatah yang teratur.</p>
+        </div>
+        
+        <!-- Tab Controls -->
+        <div class="auth-tabs">
+          <button id="tab-login-btn" class="tab-btn active" onclick="switchAuthTab('login')">Masuk</button>
+          <button id="tab-register-btn" class="tab-btn" onclick="switchAuthTab('register')">Daftar</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form active" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label for="login-username">Username</label>
+            <div class="input-wrapper">
+              <i class="ph ph-user"></i>
+              <input type="text" id="login-username" placeholder="Masukkan username Anda" required autocomplete="username">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <div class="input-wrapper">
+              <i class="ph ph-lock"></i>
+              <input type="password" id="login-password" placeholder="Masukkan password Anda" required autocomplete="current-password">
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" id="btn-login-submit">
+            <span>Masuk ke Akun</span>
+            <i class="ph ph-arrow-right"></i>
+          </button>
+          <p class="auth-error-msg" id="login-error-msg"></p>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="auth-form" onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label for="register-username">Username Baru</label>
+            <div class="input-wrapper">
+              <i class="ph ph-user-plus"></i>
+              <input type="text" id="register-username" placeholder="Buat username unik" required autocomplete="username">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="register-password">Password</label>
+            <div class="input-wrapper">
+              <i class="ph ph-lock"></i>
+              <input type="password" id="register-password" placeholder="Min. 6 karakter" required minlength="6" autocomplete="new-password">
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" id="btn-register-submit">
+            <span>Daftar Sekarang</span>
+            <i class="ph ph-sparkles"></i>
+          </button>
+          <p class="auth-error-msg" id="register-error-msg"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Main Dashboard Section (Hidden by default) -->
+    <section id="dashboard-section" class="dashboard-section">
+      <!-- Navbar -->
+      <nav class="app-nav">
+        <div class="nav-brand">
+          <i class="ph-bold ph-wallet"></i>
+          <span>SakuKita</span>
+        </div>
+        <div class="nav-user">
+          <span class="user-greeting" id="user-greeting">Halo, Pengguna</span>
+          <button class="btn-logout" onclick="handleLogout()" title="Keluar">
+            <i class="ph-bold ph-sign-out"></i>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Main Layout -->
+      <main class="dashboard-grid">
+        
+        <!-- Left Column: Summary & Limits -->
+        <div class="dashboard-sidebar">
+          <!-- Budget Card -->
+          <div class="card budget-card">
+            <div class="card-header">
+              <h3>Jatah Anggaran</h3>
+              <button class="btn-icon" onclick="openBudgetModal()" title="Sesuaikan Anggaran">
+                <i class="ph ph-pencil-simple"></i>
+              </button>
+            </div>
+            
+            <div class="budget-display">
+              <div class="budget-amount font-mono" id="budget-limit-display">Rp 0</div>
+              <p class="label">Total Anggaran Bulanan</p>
+            </div>
+
+            <div class="progress-container">
+              <div class="progress-bar-wrapper">
+                <div class="progress-bar" id="budget-progress" style="width: 0%"></div>
+              </div>
+              <div class="progress-labels">
+                <span id="budget-percent">0% terpakai</span>
+                <span id="budget-remaining-display">Sisa: Rp 0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions / Input form -->
+          <div class="card form-card">
+            <h3>Catat Pengeluaran</h3>
+            <form id="expense-form" onsubmit="handleAddExpense(event)">
+              <div class="form-group">
+                <label for="expense-amount">Jumlah Uang (Rp)</label>
+                <div class="input-wrapper">
+                  <i class="ph ph-coins"></i>
+                  <input type="number" id="expense-amount" placeholder="Contoh: 50000" required min="1">
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label for="expense-category">Kategori</label>
+                <div class="input-wrapper">
+                  <i class="ph ph-tag"></i>
+                  <select id="expense-category" required>
+                    <option value="" disabled selected>Pilih Kategori</option>
+                    <option value="Makanan & Minuman">🍔 Makanan & Minuman</option>
+                    <option value="Transportasi">🚗 Transportasi</option>
+                    <option value="Hiburan">🎬 Hiburan</option>
+                    <option value="Tagihan & Utilitas">⚡ Tagihan & Utilitas</option>
+                    <option value="Belanja">🛍️ Belanja</option>
+                    <option value="Kesehatan">🏥 Kesehatan</option>
+                    <option value="Lainnya">📦 Lainnya</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="expense-note">Catatan / Keterangan</label>
+                <div class="input-wrapper">
+                  <i class="ph ph-note-pencil"></i>
+                  <input type="text" id="expense-note" placeholder="Contoh: Beli makan siang" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="expense-date">Tanggal</label>
+                <div class="input-wrapper">
+                  <i class="ph ph-calendar"></i>
+                  <input type="date" id="expense-date" required>
+                </div>
+              </div>
+
+              <button type="submit" class="btn-accent">
+                <span>Catat Pengeluaran</span>
+                <i class="ph ph-plus-circle"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Right Column: Transactions History & Insights -->
+        <div class="dashboard-content">
+          <!-- Stats Summary Bar -->
+          <div class="stats-row">
+            <div class="stat-box">
+              <div class="stat-icon income">
+                <i class="ph ph-arrow-circle-up"></i>
+              </div>
+              <div class="stat-info">
+                <p class="label">Sisa Saldo Jatah</p>
+                <h4 id="stat-remaining" class="font-mono">Rp 0</h4>
+              </div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-icon expense">
+                <i class="ph ph-arrow-circle-down"></i>
+              </div>
+              <div class="stat-info">
+                <p class="label">Total Pengeluaran</p>
+                <h4 id="stat-total-expense" class="font-mono">Rp 0</h4>
+              </div>
+            </div>
+          </div>
+
+          <!-- Transaction List Card -->
+          <div class="card list-card">
+            <div class="list-header">
+              <h3>Riwayat Transaksi</h3>
+              <div class="filter-wrapper">
+                <i class="ph ph-funnel"></i>
+                <select id="category-filter" onchange="filterExpenses()">
+                  <option value="All">Semua Kategori</option>
+                  <option value="Makanan & Minuman">🍔 Makanan & Minuman</option>
+                  <option value="Transportasi">🚗 Transportasi</option>
+                  <option value="Hiburan">🎬 Hiburan</option>
+                  <option value="Tagihan & Utilitas">⚡ Tagihan & Utilitas</option>
+                  <option value="Belanja">🛍️ Belanja</option>
+                  <option value="Kesehatan">🏥 Kesehatan</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Scrollable transaction body -->
+            <div class="transaction-history" id="transaction-history-list">
+              <!-- Rendered dynamically by app.js -->
+              <div class="empty-state">
+                <i class="ph ph-receipt"></i>
+                <p>Belum ada pengeluaran hari ini. Mulai catat di menu sebelah kiri!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </section>
+
+    <!-- Budget Settings Modal -->
+    <div id="budget-modal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Sesuaikan Jatah Anggaran</h3>
+          <button class="btn-close" onclick="closeBudgetModal()">&times;</button>
+        </div>
+        <form id="budget-form" onsubmit="handleSaveBudget(event)">
+          <div class="form-group">
+            <label for="budget-limit-input">Batas Anggaran Bulanan (Rp)</label>
+            <div class="input-wrapper">
+              <i class="ph ph-wallet"></i>
+              <input type="number" id="budget-limit-input" placeholder="Contoh: 3000000" required min="1000">
+            </div>
+            <small class="helper-text">Batas ini digunakan untuk memantau persentase pemakaian uang Anda.</small>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" onclick="closeBudgetModal()">Batal</button>
+            <button type="submit" class="btn-accent">Simpan Perubahan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Javascript -->
+  <script src="app.js"></script>
+</body>
+</html>
